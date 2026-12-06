@@ -1,6 +1,6 @@
 # Agent benchmark
 
-Measures what the template saves a coding agent. `run.sh` gives Claude Code the same task ([`task.md`](task.md): an authenticated Profile screen that loads `GET api/me`, with tests) in three projects:
+Measures what the template saves a coding agent. `run.sh` gives Claude Code the same task ([`task.md`](task.md): production sign-in with encrypted tokens that survive a restart, refresh on 401, and a Profile screen that loads `GET api/me`, with tests) in three projects:
 
 - **control**: a blank `flutter create` app.
 - **no-rules**: a clone of the template with `CLAUDE.md`, `AGENTS.md` and `.claude/` removed. The code and the analyzer plugin stay.
@@ -9,7 +9,7 @@ Measures what the template saves a coding agent. `run.sh` gives Claude Code the 
 For each run it records cost, tokens, wall time and turns from `claude -p --output-format json`, then runs the project's own analyzer and tests (`flutter analyze` / `flutter test` for control, `melos run analyze` / `test` for the other two).
 
 Each pair of arms answers a different question:
-- **control → template** is what the whole template saves, code included. The control has no login, Dio or router, so the agent builds them. That's intended, but publish this number as "skipping the basics", not as the value of the agent setup.
+- **control → template** is what the whole template saves, code included. The control has no login, Dio, secure storage or router, so the agent builds them. The task sets the same production bar for every arm; its backend contract matches the template's existing `api/login`, plus a refresh token that the template doesn't wire up yet. Publish this number as "skipping the basics", not as the value of the agent setup.
 - **no-rules → template** is what the agent instructions alone are worth: same code, same task, with and without `CLAUDE.md` and the path-scoped rules.
 
 ## Run it
@@ -29,4 +29,4 @@ Each run starts `claude` with `--dangerously-skip-permissions` in its own folder
 - `summary.json`: the mean per arm, and how many runs passed the analyzer and the tests.
 - `<arm>-<n>/`: the finished project, with `claude.json`, `analyze.log` and `test.log`, for review.
 
-Run at least 3 per arm; single agent runs vary a lot.
+Run at least 3 per arm; single agent runs vary a lot. Passing the analyzer and tests doesn't prove the bar was met (an agent can store tokens in plain preferences and test that), so before publishing, check each finished project against the requirements in `task.md`.
