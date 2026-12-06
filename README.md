@@ -444,11 +444,12 @@ A UI file is any file under `app/lib/features/<feature>/presentation/` or `app/l
 ### Set up once
 
 1. **Flutter.** Install [Flutter](https://docs.flutter.dev/get-started/install) 3.47.4 or later, and Chrome.
-2. **The repo.** Clone it and install its dependencies from the repo root:
+2. **The repo.** Clone it, install its dependencies from the repo root, and install the Melos CLI at the version in `pubspec.lock`:
     ```bash
     git clone <this repo's URL>
     cd <the repo folder>
     flutter pub get
+    dart pub global activate melos <version>   # once; e.g. 7.8.2, from pubspec.lock
     ```
 3. **Claude Code.** Install [Claude Code](https://code.claude.com/docs/en/setup) and run `claude` from the repo root. The first time, it asks you to trust the folder and to approve the Dart MCP server; approve both. That server is how Claude hot-reloads the Catalog.
 4. **impeccable.** Turn on the design plugin:
