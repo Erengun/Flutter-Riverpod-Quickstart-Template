@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - Tests come first for new features and bug fixes; a bug fix starts with a test that reproduces it and fails.
 - Tests check the intended behavior, not what the code happens to do. Never weaken, skip or delete a failing test to get green: fix the code, or ask.
-- Run the tests you touched, then `dart run melos run test`, before calling the work done.
+- Run the tests you touched, then `melos run test`, before calling the work done.
 - Fake only at boundaries (repositories, storage, the HTTP adapter). Fakes are hand-written; no mocks.
 - No `setState` in app code (`features/`, `shared/`); state lives in Riverpod.
 - Never navigate home after login or to login after logout; changing the Session is enough.
@@ -34,19 +34,19 @@ The repo is a Dart pub workspace. The root `pubspec.yaml` is workspace-only (`pu
 - `packages/core/` (package `core`): infrastructure every app gets. It depends on nothing else in the repo. It holds `bootstrap`, per-flavor config, the network layer (shared Dio, `ApiException`, `apiCall`), the session layer (encrypted Hive boxes, `Session`, the auth interceptor, the router redirect), permissions (`Permissions`, loading and reloading, the route guard, `PermissionGate`, the menu filter, the no-permission and under-construction pages), the Module contract, the `ErrorReporter` / `Analytics` / `RemoteFlags` interfaces, logging and error-report dispatch, and the router transition extensions and navigation observer; import it via `package:core/core.dart`.
 - `packages/firebase_module/` and `packages/sentry_module/`: the optional Modules (Firebase `Analytics` and Remote Config `RemoteFlags`; Sentry errors and crash-free statistics). Details in `.claude/rules/shell.md`; setup and removal in the README.
 - `packages/app_lints/`: the analyzer plugin with the template's architecture rules and the app's own (`.claude/rules/lint-plugins.md`).
-- `widgetbook/` (package `widgetbook_catalog`): the web-only Widgetbook catalog; the app never depends on it. Run it with `dart run melos run widgetbook`, which passes `--print-dtd` so the terminal prints the Dart Tooling Daemon URI that the Dart MCP server's `dtd` tool connects to for hot reload (`.claude/rules/widgetbook.md`).
+- `widgetbook/` (package `widgetbook_catalog`): the web-only Widgetbook catalog; the app never depends on it. Run it with `melos run widgetbook`, which passes `--print-dtd` so the terminal prints the Dart Tooling Daemon URI that the Dart MCP server's `dtd` tool connects to for hot reload (`.claude/rules/widgetbook.md`).
 - Every workspace member has its own `test/` and an `analysis_options.yaml` that includes the root one (plus its own `exclude:` globs, since excludes resolve relative to the file that declares them).
 - New packages go in `packages/` and must be added to the root `workspace:` list; each member's pubspec has `resolution: workspace`. The app depends on `core` by `path: ../packages/core`.
 - The README is the human guide: "Create a new app" is the app-creation checklist, and "Remove a Module" (plus each Module's own extras), "Remove Widgetbook" and "Minimum OS" live there. When a change adds a setup step (a placeholder, secret, variable or repo setting) or a new place a Module or Widgetbook touches, update those lists in the same change.
 
 ## Commands
 
-Run from the repo root unless noted. Melos 7 is a root dev dependency, so call it as `dart run melos ...` (or a global `melos`).
+Run from the repo root unless noted. Melos 7 is a root dev dependency, but its scripts call `melos exec`, so the `melos` CLI must be on PATH: install it once at the version in `pubspec.lock` with `dart pub global activate melos <version>`, as CI's setup action does. Don't use `dart run melos`; on current Dart it fails with "Could not find global installation of melos".
 - Install deps: `flutter pub get` (resolves every workspace member and runs gen-l10n in every package with an `l10n.yaml`, regenerating `lib/l10n/*_localizations*.dart`; commit them). Inside one package, `flutter gen-l10n` does the same.
-- Codegen in every package that uses build_runner (Riverpod, Freezed, json_serializable, retrofit clients, Hive CE adapters; Core too, for `BaseResponse`): `dart run melos run gen`. While iterating in the app: `dart run build_runner watch --delete-conflicting-outputs` from `app/`. Rerun after changing any `@riverpod`, `@freezed`, `@JsonSerializable`, or `@GenerateAdapters` code. Generated `*.g.dart` / `*.freezed.dart` files are committed, so commit regenerated output alongside source changes.
-- Tests in every package: `dart run melos run test`. Inside one package (`cd app` or `cd packages/core`): `flutter test`; single file: `flutter test test/features/authentication/presentation/login/login_controller_test.dart`; single test: add `--plain-name "successful login updates state correctly"`.
-- Regenerate `DESIGN.md`'s frontmatter from the theme after changing a token: `dart run melos run design:update` (runs `test/conventions/design_md_test.dart` with `--update-goldens` from `app/`; without the flag that test fails when the frontmatter is stale).
-- Analyze every package (matches CI): `dart run melos run analyze` (runs `flutter analyze --no-pub --fatal-infos --fatal-warnings` and `dart analyze --fatal-infos --fatal-warnings` per package).
+- Codegen in every package that uses build_runner (Riverpod, Freezed, json_serializable, retrofit clients, Hive CE adapters; Core too, for `BaseResponse`): `melos run gen`. While iterating in the app: `dart run build_runner watch --delete-conflicting-outputs` from `app/`. Rerun after changing any `@riverpod`, `@freezed`, `@JsonSerializable`, or `@GenerateAdapters` code. Generated `*.g.dart` / `*.freezed.dart` files are committed, so commit regenerated output alongside source changes.
+- Tests in every package: `melos run test`. Inside one package (`cd app` or `cd packages/core`): `flutter test`; single file: `flutter test test/features/authentication/presentation/login/login_controller_test.dart`; single test: add `--plain-name "successful login updates state correctly"`.
+- Regenerate `DESIGN.md`'s frontmatter from the theme after changing a token: `melos run design:update` (runs `test/conventions/design_md_test.dart` with `--update-goldens` from `app/`; without the flag that test fails when the frontmatter is stale).
+- Analyze every package (matches CI): `melos run analyze` (runs `flutter analyze --no-pub --fatal-infos --fatal-warnings` and `dart analyze --fatal-infos --fatal-warnings` per package).
 - Run (flavors), from `app/`: `flutter run --flavor dev -t lib/main_dev.dart` (also `staging` / `lib/main_staging.dart`, `prod` / `lib/main_prod.dart`). VS Code launch configs for all three flavors are committed in `.vscode/launch.json`.
 
 Flutter must be `>=3.47.4` (root pubspec `environment`); CI always uses the latest stable.

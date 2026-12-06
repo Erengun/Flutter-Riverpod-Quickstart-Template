@@ -7,3 +7,6 @@ output-class: CoreLocalizations
 nullable-getter: false
 preferred-supported-locales: [en]
 untranslated-messages-file: build/untranslated_messages.json
+# Flutter's gen-l10n still emits GlobalMaterialLocalizations and
+# GlobalCupertinoLocalizations, deprecated since Flutter 3.47; drop this once it doesn't.
+header: "// ignore_for_file: deprecated_member_use"
