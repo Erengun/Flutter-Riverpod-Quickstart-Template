@@ -1,11 +1,9 @@
 [![Stand With Palestine](https://raw.githubusercontent.com/TheBSD/StandWithPalestine/main/banner-no-action.svg)](https://thebsd.github.io/StandWithPalestine)
 # Flutter Riverpod Quickstart Template
 
-## A Flutter template for coding agents: the basics are built, the architecture is enforced
+## Modern Flutter Architecture Template with Riverpod
 
-A production-ready Flutter template (Flutter 3.47.4 and above). Authentication, networking, encrypted storage, routing, permissions, theming, tests, CI and releases are already in place, so a coding agent starts on your features instead of spending tokens rebuilding the basics.
-
-The architecture is enforced, not just described. The template's analyzer plugin turns its rules into `dart analyze` errors, so an agent that imports across Features, calls `setState` or reads design tokens directly sees the error and fixes it before you review the diff. Rules for each area load only when the agent touches that area (see [Claude Code](#claude-code)). To measure the difference with your own agent and model, run the [agent benchmark](tool/agent_benchmark/).
+A production-ready Flutter template built with the latest packages and best practices, supporting Flutter 3.47.4 and above. It provides a robust foundation for building scalable applications.
 
 ---
 
@@ -632,9 +630,6 @@ The repo ships instructions for [Claude Code](https://claude.com/claude-code), w
 | `lint-plugins.md` | The `app_lints` analyzer plugin |
 | `testing.md` | Tests and their helpers |
 
-- **[AGENTS.md](AGENTS.md)** points other coding agents (Codex, Cursor, Gemini CLI, Copilot and others that read `AGENTS.md`) to the same files, and tells them to open the matching `.claude/rules/` file before editing, since only Claude Code loads those on its own.
-- **[`packages/app_lints`](packages/app_lints)** turns the rules that matter most (no imports between Features, no `setState`, tokens only in the theme, no fakes in app code, and more; see [Lint rules](CLAUDE.md#lint-rules)) into analyzer errors. Any agent that runs `melos run analyze` gets the same feedback, whatever its instructions say.
-- **[`tool/agent_benchmark/`](tool/agent_benchmark)** gives an agent the same task in a blank `flutter create` app and in this template, and compares cost, tokens, time and whether the result passes analysis and tests.
 - **[`.claude/agents/test-writer.md`](.claude/agents/test-writer.md)** is a subagent that writes tests from requirements (a new feature, a bug reproduction) without reading the implementation. Claude hands work to it on its own, or ask for it by name.
 - **[`.claude/settings.json`](.claude/settings.json)** recommends plugins to everyone who clones the repo. It registers two plugin marketplaces and turns on only the [dart-flutter](https://github.com/flutter/agent-plugins) plugin (the Dart MCP server and the Dart and Flutter skills); Claude Code asks once to trust the folder, and once to approve the MCP server. [impeccable](https://github.com/pbakaus/impeccable), the design plugin, is registered but off: a Designer turns it on with `claude plugin install impeccable@impeccable`. Use either impeccable's plugin or its standalone skill, not both, or Claude sees two copies. Claude Code on the web ignores this file.
 - **Personal files** are gitignored: `CLAUDE.local.md` for your own instructions and `.claude/settings.local.json` for your own permissions (the Designer's guard lives there, see [Set up once](#set-up-once)). They never reach anyone else, and Claude Code on the web doesn't see them.
