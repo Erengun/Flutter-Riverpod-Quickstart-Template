@@ -8,7 +8,8 @@ Thanks for helping improve the Flutter Riverpod Quickstart Template. Report bugs
 2. Fork and clone the repo, then from its root:
     ```bash
     flutter pub get
-    dart run melos run gen
+    dart pub global activate melos <version>   # once; the version in pubspec.lock
+    melos run gen
     ```
 3. Run the app from `app/`: `flutter run --flavor dev -t lib/main_dev.dart`.
 
@@ -17,9 +18,9 @@ Thanks for helping improve the Flutter Riverpod Quickstart Template. Report bugs
 - Branch from `main` and keep each pull request to one change.
 - Write the tests first for a new feature or a bug fix; a fix starts with a test that fails without it.
 - A new screen or Shared widget needs a widget test and a Widgetbook use case at its mirrored paths (`app/test/...` and `widgetbook/lib/app/...`); CI checks both.
-- Run what CI runs, from the repo root: `dart run melos run analyze` (any lint info fails) and `dart run melos run test`.
+- Run what CI runs, from the repo root: `melos run analyze` (any lint info fails) and `melos run test`.
 - Commit generated files (`*.g.dart`, `*.freezed.dart`, the generated localizations) with the source that produced them. CI fails when they are out of date.
-- A pull request from a fork gets no hosted catalog preview; reviewers check its Widgetbook catalog with a local `dart run melos run widgetbook`.
+- A pull request from a fork gets no hosted catalog preview; reviewers check its Widgetbook catalog with a local `melos run widgetbook`.
 - When your change adds a setup step, or a new place a Module or Widgetbook touches, update the README's checklists in the same pull request.
 
 ## Where the rules live
