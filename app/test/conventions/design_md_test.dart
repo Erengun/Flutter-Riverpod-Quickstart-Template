@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// and the type scale. The prose below it is written by hand.
 ///
 /// The test fails when the committed frontmatter differs from the theme.
-/// With `--update-goldens` (`dart run melos run design:update`) it rewrites
+/// With `--update-goldens` (`melos run design:update`) it rewrites
 /// the frontmatter instead and keeps the prose. Paths are relative to `app/`,
 /// where `flutter test` runs.
 void main() {
@@ -37,7 +37,7 @@ void main() {
       expected,
       reason:
           'DESIGN.md is out of date with the theme. Run '
-          '`dart run melos run design:update` and commit the result.',
+          '`melos run design:update` and commit the result.',
     );
   });
 

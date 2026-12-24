@@ -90,7 +90,7 @@ Start from everything, then remove what you don't need. Each step links to the s
 1. **Use this template.** Click **Use this template** on this repo (or on your organization's copy, see below). The new repo gets its own fresh history and never merges template updates; later template fixes reach it by hand.
 2. **Set your identity.** Edit the ids and names listed in [Customize names and IDs](#customize-names-and-ids): `app/android/gradle.properties`, `app/Identity.xcconfig`, `app/web/manifest.json`, `app/web/index.html`, `app/windows/CMakeLists.txt` and `app/linux/CMakeLists.txt`. The Dart package name and the Kotlin namespace stay as they are.
 3. **Point at your backend.** Set `apiBaseUrl` and `apiKey` per flavor in `app/lib/app/config.dart`, then replace the demo login (reqres.in) and the demo permission loader (`app/lib/features/authentication/data/demo_permissions.dart`) with your own.
-4. **Design context.** Fill in `PRODUCT.md` (or run `/impeccable teach` with the impeccable plugin on) and rewrite the prose of `DESIGN.md` for your app. After changing tokens in `app/lib/app/tokens.dart`, run `dart run melos run design:update`: `DESIGN.md`'s frontmatter is generated from the theme and CI fails when it is out of date.
+4. **Design context.** Fill in `PRODUCT.md` (or run `/impeccable teach` with the impeccable plugin on) and rewrite the prose of `DESIGN.md` for your app. After changing tokens in `app/lib/app/tokens.dart`, run `melos run design:update`: `DESIGN.md`'s frontmatter is generated from the theme and CI fails when it is out of date.
 5. **Register the ids.** Register the bundle ids with Apple (Certificates, Identifiers & Profiles; `.dev` and `.staging` too if you run those flavors on devices) and create the app in Play Console. For local device builds, add your Apple team id as in [Signing on iOS and macOS](#signing-on-ios-and-macos).
 6. **Firebase.** Edit and run the `firebase:configure:<flavor>` scripts as in [Set up Firebase](#set-up-firebase), or [remove the Firebase Module](#remove-firebase).
 7. **Sentry.** Paste your DSN as in [Sentry Module](#sentry-module), or [remove the Sentry Module](#remove-sentry).
@@ -112,14 +112,15 @@ Put your company's Claude Code rules in `.claude/rules/company-*.md` and leave t
 
 ## Run it locally
 
-1. **Install dependencies (every package):**
+1. **Install dependencies (every package), and the Melos CLI at the version in `pubspec.lock`:**
     ```bash
     flutter pub get
+    dart pub global activate melos <version>   # once; e.g. 7.8.2, from pubspec.lock
     ```
 
 2. **Generate code (every package):**
     ```bash
-    dart run melos run gen
+    melos run gen
     ```
 
 3. **Run the app (dev flavor):**
@@ -130,8 +131,8 @@ Put your company's Claude Code rules in `.claude/rules/company-*.md` and leave t
 
 4. **Analyze and test, as CI does:**
     ```bash
-    dart run melos run analyze
-    dart run melos run test
+    melos run analyze
+    melos run test
     ```
 
 ---
@@ -223,7 +224,7 @@ A Module is optional infrastructure in `packages/<name>_module/` that plugs into
 
 ### Remove a Module
 
-Delete all of these, then run `flutter pub get` and `dart run melos run analyze` (a leftover import or dependency fails the analysis):
+Delete all of these, then run `flutter pub get` and `melos run analyze` (a leftover import or dependency fails the analysis):
 
 - `packages/<name>_module/`
 - `- packages/<name>_module` in the root `pubspec.yaml` workspace list
@@ -256,9 +257,9 @@ Each flavor uses its own Firebase project. Two flavors can share one by passing 
 2. Create the Firebase projects, then edit `--project`, `--android-package-name` and `--ios-bundle-id` in the `firebase:configure:<flavor>` scripts in the root [pubspec.yaml](pubspec.yaml). Ids must match `app/android/gradle.properties` and `app/Identity.xcconfig` (plus the iOS flavor suffixes).
 3. Run, once per flavor:
     ```bash
-    dart run melos run firebase:configure:dev
-    dart run melos run firebase:configure:staging
-    dart run melos run firebase:configure:prod
+    melos run firebase:configure:dev
+    melos run firebase:configure:staging
+    melos run firebase:configure:prod
     ```
    Each script runs `flutterfire configure` in `app/` once per iOS build configuration (`Debug-<flavor>`, `Profile-<flavor>`, `Release-<flavor>`). It writes the Dart options file over the placeholder, `app/android/app/src/<flavor>/google-services.json`, `app/ios/flavors/<flavor>/GoogleService-Info.plist` and `app/firebase.json`, adds the google-services Gradle plugin, and adds a "FlutterFire: bundle-service-file" build phase to the Runner target.
 4. Commit every generated file. Firebase options are identifiers, not secrets; restrict the API keys in Google Cloud instead.
@@ -360,21 +361,21 @@ class LoginController extends _$LoginController {
 
 ## Widgetbook
 
-`widgetbook/` is the Catalog: a web-only [Widgetbook](https://www.widgetbook.io/) app where Designers browse Core's screens, the demo screens and the Shared widgets: the no-permission and under-construction pages, the force-update dialog (blocking and dismissible), the error snackbar and error view for each `ApiException` kind, `PermissionGate`'s states, and each state of the demo login and home screens, running on Fakes. Its toolbar switches the theme (the app's light and dark themes), the locale (en, tr), the device frame (phone, tablet, desktop) and the text scale. When you run it locally (`dart run melos run widgetbook`, a debug build) it also turns on accessibility checks; the Catalog published to GitHub Pages and the per-PR previews are release builds, where `accessibility_tools` checks nothing, so they have no accessibility addon.
+`widgetbook/` is the Catalog: a web-only [Widgetbook](https://www.widgetbook.io/) app where Designers browse Core's screens, the demo screens and the Shared widgets: the no-permission and under-construction pages, the force-update dialog (blocking and dismissible), the error snackbar and error view for each `ApiException` kind, `PermissionGate`'s states, and each state of the demo login and home screens, running on Fakes. Its toolbar switches the theme (the app's light and dark themes), the locale (en, tr), the device frame (phone, tablet, desktop) and the text scale. When you run it locally (`melos run widgetbook`, a debug build) it also turns on accessibility checks; the Catalog published to GitHub Pages and the per-PR previews are release builds, where `accessibility_tools` checks nothing, so they have no accessibility addon.
 
 It is its own workspace member that depends on the app, Core and each Module; the app never depends on it.
 
 ### Run it
 
 ```bash
-dart run melos run widgetbook
+melos run widgetbook
 ```
 
 (or `flutter run -d chrome --print-dtd` inside `widgetbook/`). `--print-dtd` prints the address of the Dart Tooling Daemon, which Claude can use to hot-reload the running catalog; see [The loop](#the-loop).
 
 ### Add a use case
 
-Write a function annotated with `@UseCase` in a file whose path mirrors the widget's, for example `widgetbook/lib/core/permission_gate.use_cases.dart` for Core's `PermissionGate`, or `widgetbook/lib/app/features/home/presentation/home_screen.use_cases.dart` for the app's home screen. Screens that use Riverpod get their own `ProviderScope` with fake overrides (see `FakeScope` in the app's `lib/fakes/`). Each state of a screen (loading, empty, error, ...) is its own named use case with its own Fake setup: a `FakeSeed` for what storage holds, or a Fake variant such as `FakeAuthRepository(loginError: ...)`. A use case driven by knobs may come on top, but it doesn't replace the named states. A Shared widget gets one use case per meaningful variant. Every app screen and Shared widget needs at least one; `widgetbook/test/catalog_coverage_test.dart` fails when one is missing. Then run `dart run melos run gen`, which regenerates `widgetbook/lib/main.directories.g.dart`; commit it. CI fails when it is out of date.
+Write a function annotated with `@UseCase` in a file whose path mirrors the widget's, for example `widgetbook/lib/core/permission_gate.use_cases.dart` for Core's `PermissionGate`, or `widgetbook/lib/app/features/home/presentation/home_screen.use_cases.dart` for the app's home screen. Screens that use Riverpod get their own `ProviderScope` with fake overrides (see `FakeScope` in the app's `lib/fakes/`). Each state of a screen (loading, empty, error, ...) is its own named use case with its own Fake setup: a `FakeSeed` for what storage holds, or a Fake variant such as `FakeAuthRepository(loginError: ...)`. A use case driven by knobs may come on top, but it doesn't replace the named states. A Shared widget gets one use case per meaningful variant. Every app screen and Shared widget needs at least one; `widgetbook/test/catalog_coverage_test.dart` fails when one is missing. Then run `melos run gen`, which regenerates `widgetbook/lib/main.directories.g.dart`; commit it. CI fails when it is out of date.
 
 ### Publish it to GitHub Pages
 
@@ -399,7 +400,7 @@ It does nothing until you opt in. One-time setup:
 
 What to know:
 
-- **Fork PRs get no preview.** GitHub gives a PR from a fork no secrets, so the workflow only runs for PRs from a branch of this repo. Review a fork PR's catalog locally with `dart run melos run widgetbook`.
+- **Fork PRs get no preview.** GitHub gives a PR from a fork no secrets, so the workflow only runs for PRs from a branch of this repo. Review a fork PR's catalog locally with `melos run widgetbook`.
 - **Preview URLs are public.** Anyone with the link can open the catalog, so keep real data and secrets out of use cases (the template's use cases run on fakes).
 - **Channels clean themselves up.** Each channel expires 14 days after its last deploy, and closing or merging the PR deletes it.
 
@@ -441,11 +442,12 @@ A UI file is any file under `app/lib/features/<feature>/presentation/` or `app/l
 ### Set up once
 
 1. **Flutter.** Install [Flutter](https://docs.flutter.dev/get-started/install) 3.47.4 or later, and Chrome.
-2. **The repo.** Clone it and install its dependencies from the repo root:
+2. **The repo.** Clone it, install its dependencies from the repo root, and install the Melos CLI at the version in `pubspec.lock`:
     ```bash
     git clone <this repo's URL>
     cd <the repo folder>
     flutter pub get
+    dart pub global activate melos <version>   # once; e.g. 7.8.2, from pubspec.lock
     ```
 3. **Claude Code.** Install [Claude Code](https://code.claude.com/docs/en/setup) and run `claude` from the repo root. The first time, it asks you to trust the folder and to approve the Dart MCP server; approve both. That server is how Claude hot-reloads the Catalog.
 4. **impeccable.** Turn on the design plugin:
@@ -489,33 +491,33 @@ A UI file is any file under `app/lib/features/<feature>/presentation/` or `app/l
 
 1. **Start the Catalog.** In your own terminal, from the repo root:
     ```bash
-    dart run melos run widgetbook
+    melos run widgetbook
     ```
     It opens the Catalog in Chrome and prints a line `The Dart Tooling Daemon is available at: ws://...`. Leave it running.
 2. **Ask Claude for the change.** Run `claude` from the repo root in another terminal and describe what you want. Claude edits UI files and hot-reloads the running Catalog after each edit. It finds the Catalog itself through the Dart MCP server: its `dtd` tool lists the running apps, and Claude connects to the one whose workspace is `widgetbook/`. If it finds none, or picks another app (one your IDE started), paste it the `ws://...` address the Catalog printed. A hot reload keeps the Catalog open where it was; it is not a restart.
 3. **One use case per state.** Each state of a screen (loading, empty, error, ...) is its own named use case in the Catalog, running on Fakes, so you design each state directly. Ask Claude for a new use case when you add a state; see [Add a use case](#add-a-use-case).
 4. **Test.** A new screen or Shared widget needs a widget test at its mirrored path under `app/test/` and a use case at its mirrored path under `widgetbook/lib/app/`. Ask Claude to write the test through the `test-writer` agent. CI's coverage meta-test fails the PR when either one is missing.
 5. **When the data isn't there.** If a change needs state the UI model doesn't have (a field it doesn't hold, a state it doesn't have), Claude says so and stops before touching the controller or UI model. Write the request in the PR description: what the screen needs and when. You can keep going meanwhile: build the look as a widget that takes its data as parameters, with its own use case.
-6. **Open a PR.** Commit on a branch and open a pull request to `main`. Have Claude run `dart run melos run analyze` and `dart run melos run test` first; CI runs them too.
+6. **Open a PR.** Commit on a branch and open a pull request to `main`. Have Claude run `melos run analyze` and `melos run test` first; CI runs them too.
 7. **A developer finishes the state.** For a request in the PR description, a developer pushes the field and the wiring to your branch, so one PR merges with the state working.
 
 ### The hosted catalog
 
 When the repo has per-PR previews turned on (the `WIDGETBOOK_PR_PREVIEW` variable, see [Preview every PR](#preview-every-pr)), each PR from a branch of this repo gets its own hosted Catalog: the workflow comments the link on the PR and updates it on every push. Reviewers open that link instead of checking out your branch.
 
-- **No link, local review.** A PR from a fork never gets a preview, and no PR does while previews are off. Review those with a local `dart run melos run widgetbook` on the PR's branch.
+- **No link, local review.** A PR from a fork never gets a preview, and no PR does while previews are off. Review those with a local `melos run widgetbook` on the PR's branch.
 - **Preview URLs are public.** Anyone with the link can open the Catalog, so keep real data and secrets out of use cases.
 
 ### Design context
 
 Claude and impeccable read two files at the repo root before changing a UI file:
 
-- **`DESIGN.md`** describes the design system. Edit its prose freely. Its frontmatter (the block between the `---` lines at the top: colors, type scale, radii, spacing) is generated from the theme, so never edit it by hand: change the token in `app/lib/app/tokens.dart`, then run `dart run melos run design:update` and commit the result. CI fails when the frontmatter is out of date. Don't run `/impeccable document`: it rewrites the whole file.
+- **`DESIGN.md`** describes the design system. Edit its prose freely. Its frontmatter (the block between the `---` lines at the top: colors, type scale, radii, spacing) is generated from the theme, so never edit it by hand: change the token in `app/lib/app/tokens.dart`, then run `melos run design:update` and commit the result. CI fails when the frontmatter is out of date. Don't run `/impeccable document`: it rewrites the whole file.
 - **`PRODUCT.md`** says what the app is for and who it serves. It ships as `[TODO]` headings: fill them in, or run `/impeccable teach` to be interviewed for it.
 
 ### Review
 
-One developer reviews the PR against its hosted Catalog link (or, when there is none, against a local `dart run melos run widgetbook`) and approves it. "Require one approval" is a branch-protection setting on `main`, set in step 8 of [Create a new app](#create-a-new-app); there is no CODEOWNERS file. After the merge, `main`'s Catalog is published to GitHub Pages if the repo has [Pages publishing](#publish-it-to-github-pages) on.
+One developer reviews the PR against its hosted Catalog link (or, when there is none, against a local `melos run widgetbook`) and approves it. "Require one approval" is a branch-protection setting on `main`, set in step 8 of [Create a new app](#create-a-new-app); there is no CODEOWNERS file. After the merge, `main`'s Catalog is published to GitHub Pages if the repo has [Pages publishing](#publish-it-to-github-pages) on.
 
 ---
 
@@ -602,7 +604,7 @@ The upload runs with `commits=false`, so Sentry doesn't link commits to the rele
 - The details are in [`.claude/rules/testing.md`](.claude/rules/testing.md).
 - Run tests in every package with:
     ```bash
-    dart run melos run test
+    melos run test
     ```
 
 ---
@@ -645,7 +647,7 @@ The repo ships instructions for [Claude Code](https://claude.com/claude-code), w
 - [CLAUDE.md](CLAUDE.md) and [`.claude/rules/`](.claude/rules): the architecture, commands and the rules the code follows (see [Claude Code](#claude-code))
 - [CONTEXT.md](CONTEXT.md): the project's vocabulary (Module, Feature, Flavor, Session, ...)
 - [PRODUCT.md](PRODUCT.md): what the app is for and who it serves, for Claude and impeccable; ships as a `[TODO]` skeleton
-- [DESIGN.md](DESIGN.md): the design system in Google Stitch format; its frontmatter is generated from the theme (`dart run melos run design:update`), its prose is written by hand
+- [DESIGN.md](DESIGN.md): the design system in Google Stitch format; its frontmatter is generated from the theme (`melos run design:update`), its prose is written by hand
 - Code comments and examples throughout
 
 ---
