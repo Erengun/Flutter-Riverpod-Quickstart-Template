@@ -55,7 +55,7 @@ jobs:
         working-directory: widgetbook
         run: flutter build web --release
 
-      - uses: FirebaseExtended/action-hosting-deploy@v0.11.0
+      - uses: FirebaseExtended/action-hosting-deploy@v0.12.0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.WIDGETBOOK_FIREBASE_SERVICE_ACCOUNT_JSON }}
